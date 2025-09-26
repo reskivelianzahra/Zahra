@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pendaftaran Siswa Baru - SMK Negeri 1 Purbalingga</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #1e40af;
+            --secondary-color: #3b82f6;
+            --accent-color: #f59e0b;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            margin: 20px auto;
+            max-width: 1200px;
+            overflow: hidden;
+        }
+
+        .header-section {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header-section h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .header-section p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .form-section {
+            padding: 40px;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e5e7eb;
+            color: #6b7280;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .step.active .step-number {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .step.completed .step-number {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .step-line {
+            width: 100px;
+            height: 2px;
+            background: #e5e7eb;
+            margin: 0 20px;
+        }
+
+        .step.completed + .step .step-line {
+            background: var(--success-color);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 12px 15px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 10px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .jurusan-card {
+            border: 2px solid #e5e7eb;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+
+        .jurusan-card:hover {
+            border-color: var(--secondary-color);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .jurusan-card.selected {
+            border-color: var(--secondary-color);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .jurusan-icon {
+            font-size: 3rem;
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+        }
+
+        .preview-section {
+            background: #f9fafb;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+
+        .preview-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .preview-item:last-child {
+            border-bottom: none;
+        }
+
+        .preview-label {
+            font-weight: 600;
+            color: #6b7280;
+        }
+
+        .preview-value {
+            color: #1f2937;
+            font-weight: 500;
+        }
+
+        .alert-custom {
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            border: 1px solid #6ee7b7;
+            color: #065f46;
+        }
+
+        .file-upload-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-upload-wrapper input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-upload-label {
+            display: block;
+            padding: 12px 20px;
+            background: #f3f4f6;
+            border: 2px dashed #d1d5db;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-upload-label:hover {
+            background: #e5e7eb;
+            border-color: var(--secondary-color);
+        }
+
+        .photo-preview {
+            width: 150px;
+            height: 200px;
+            border-radius: 10px;
+            object-fit: cover;
+            margin-top: 15px;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .header-section h1 {
+                font-size: 2rem;
+            }
+            
+            .step-line {
+                width: 50px;
+                margin: 0 10px;
+            }
+            
+            .form-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="main-container">
+            <div class="header-section">
+                <h1><i class="bi bi-mortarboard-fill"></i> SMK Negeri 1 Purbalingga</h1>
+                <p>Pendaftaran Siswa Baru Tahun Ajaran 2024/2025</p>
+            </div>
+
+            <div class="form-section">
+                <div class="step-indicator">
+                    <div class="step active" id="step1">
+                        <div class="step-number">1</div>
+                        <span class="ms-2">Data Diri</span>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step" id="step2">
+                        <div class="step-number">2</div>
+                        <span class="ms-2">Data Orang Tua</span>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step" id="step3">
+                        <div class="step-number">3</div>
+                        <span class="ms-2">Pilihan Jurusan</span>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step" id="step4">
+                        <div class="step-number">4</div>
+                        <span class="ms-2">Konfirmasi</span>
+                    </div>
+                </div>
+
+                <div class="alert alert-custom alert-success" id="successAlert">
+                    <i class="bi bi-check-circle-fill"></i> Data berhasil disimpan!
+                </div>
+
+                <form id="registrationForm">
+                    <!-- Step 1: Data Diri -->
+                    <div id="formStep1" class="form-step">
+                        <h3 class="mb-4"><i class="bi bi-person-fill"></i> Data Diri Siswa</h3>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="namaLengkap" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">NISN <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="nisn" pattern="[0-9]{10}" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Tempat Lahir <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="tempatLahir" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Tanggal Lahir <span class="text-danger">*</span></label>
+                                    <input type="date" class="form-control" id="tanggalLahir" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label class="form-label">Jenis Kelamin <span class="text-danger">*</span></label>
+                                    <select class="form-select" id="jenisKelamin" required>
+                                        <option value="">Pilih...</option>
+                                        <option value="L">Laki-laki</option>
+                                        <option value="P">Perempuan</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label class="form-label">Agama <span class="text-danger">*</span></label>
+                                    <select class="form-select" id="agama" required>
+                                        <option value="">Pilih...</option>
+                                        <option value="Islam">Islam</option>
+                                        <option value="Kristen">Kristen</option>
+                                        <option value="Katolik">Katolik</option>
+                                        <option value="Hindu">Hindu</option>
+                                        <option value="Budha">Budha</option>
+                                        <option value="Konghucu">Konghucu</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label class="form-label">Anak Ke <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control" id="anakKe" min="1" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">No. HP <span class="text-danger">*</span></label>
+                                    <input type="tel" class="form-control" id="noHp" pattern="[0-9]{10,13}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="email">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Alamat Lengkap <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="alamat" rows="3" required></textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Asal Sekolah <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="asalSekolah" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Tahun Lulus <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control" id="tahunLulus" min="2020" max="2024" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Upload Foto <span class="text-danger">*</span></label>
+                            <div class="file-upload-wrapper">
+                                <input type="file" id="foto" accept="image/*" required>
+                                <label for="foto" class="file-upload-label">
+                                    <i class="bi bi-cloud-upload"></i> Pilih Foto
+                                </label>
+                            </div>
+                            <img id="photoPreview" class="photo-preview" alt="Preview">
+                        </div>
+
+                        <div class="text-end mt-4">
+                            <button type="button" class="btn btn-primary" onclick="nextStep(1)">
+                                Lanjut <i class="bi bi-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Data Orang Tua -->
+                    <div id="formStep2" class="form-step" style="display: none;">
+                        <h3 class="mb-4"><i class="bi bi-people-fill"></i> Data Orang Tua/Wali</h3>
+                        
+                        <h5 class="mb-3">Data Ayah</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Nama Ayah <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="namaAyah" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Pekerjaan Ayah <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="pekerjaanAyah" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">No. HP Ayah</label>
+                                    <input type="tel" class="form-control" id="noHpAyah" pattern="[0-9]{10,13}">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Pendidikan Ayah</label>
+                                    <select class="form-select" id="pendidikanAyah">
+                                        <option value="">Pilih...</option>
+                                        <option value="SD">SD</option>
+                                        <option value="SMP">SMP</option>
+                                        <option value="SMA">SMA</option>
+                                        <option value="D1">D1</option>
+                                        <option value="D2">D2</option>
+                                        <option value="D3">D3</option>
+                                        <option value="S1">S1</option>
+                                        <option value="S2">S2</option>
+                                        <option value="S3">S3</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <h5 class="mb-3">Data Ibu</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Nama Ibu <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="namaIbu" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Pekerjaan Ibu <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="pekerjaanIbu" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">No. HP Ibu</label>
+                                    <input type="tel" class="form-control" id="noHpIbu" pattern="[0-9]{10,13}">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Pendidikan Ibu</label>
+                                    <select class="form-select" id="pendidikanIbu">
+                                        <option value="">Pilih...</option>
+                                        <option value="SD">SD</option>
+                                        <option value="SMP">SMP</option>
+                                        <option value="SMA">SMA</option>
+                                        <option value="D1">D1</option>
+                                        <option value="D2">D2</option>
+                                        <option value="D3">D3</option>
+                                        <option value="S1">S1</option>
+                                        <option value="S2">S2</option>
+                                        <option value="S3">S3</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <h5 class="mb-3">Data Wali (Jika ada)</h5>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="adaWali">
+                            <label class="form-check-label" for="adaWali">
+                                Siswa memiliki wali
+                            </label>
+                        </div>
+                        <div id="dataWali" style="display: none;">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">Nama Wali</label>
+                                        <input type="text" class="form-control" id="namaWali">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">Pekerjaan Wali</label>
+                                        <input type="text" class="form-control" id="pekerjaanWali">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">No. HP Wali</label>
+                                        <input type="tel" class="form-control" id="noHpWali" pattern="[0-9]{10,13}">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">Hubungan dengan Siswa</label>
+                                        <input type="text" class="form-control" id="hubunganWali" placeholder="Contoh: Paman, Bibi, Kakak">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <button type="button" class="btn btn-secondary" onclick="prevStep(2)">
+                                <i class="bi bi-arrow-left"></i> Kembali
+                            </button>
+                            <button type="button" class="btn btn-primary" onclick="nextStep(2)">
+                                Lanjut <i class="bi bi-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Pilihan Jurusan -->
+                    <div id="formStep3" class="form-step" style="display: none;">
+                        <h3 class="mb-4"><i class="bi bi-book-fill"></i> Pilihan Jurusan</h3>
+                        <p class="text-muted mb-4">Silakan pilih jurusan yang diminati (pilih 1 jurusan)</p>
+
+                        <div class="row g-4">
+                            <div class="col-md-6 col-lg-4">
+                                <div class="jurusan-card" onclick="selectJurusan('RPL')">
+                                    <div class="text-center">
+                                        <i class="bi bi-laptop jurusan-icon"></i>
+                                        <h5>Rekayasa Perangkat Lunak</h5>
+                                        <p class="text-muted">Mempelajari pemrograman dan pengembangan software</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-4">
+                                <div class="jurusan-card" onclick="selectJurusan('TKJ')">
+                                    <div class="text-center">
+                                        <i class="bi bi-globe jurusan-icon"></i>
+                                        <h5>Teknik Komputer Jaringan</h5>
+                                        <p class="text-muted">Mempelajari jaringan komputer dan infrastruktur IT</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-4">
+                                <div class="jurusan-card" onclick="selectJurusan('MM')">
+                                    <div class="text-center">
+                                        <i class="bi bi-camera jurusan-icon"></i>
+                                        <h5>Multimedia</h5>
+                                        <p class="text-muted">Mempelajari desain grafis dan animasi</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-4">
+                                <div class="jurusan-card" onclick="selectJurusan('AK')">
+                                    <div class="text-center">
+                                        <i class="bi bi-calculator jurusan-icon"></i>
+                                        <h5>Akuntansi</h5>
+                                        <p class="text-muted">Mempelajari sistem akuntansi dan keuangan</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-4">
+                                <div class="jurusan-card" onclick="selectJurusan('OTKP')">
+                                    <div class="text-center">
+                                        <i class="bi bi-briefcase jurusan-icon"></i>
+                                        <h5>OTKP</h5>
+                                        <p class="text-muted">Mempelajari administrasi perkantoran</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-4">
+                                <div class="jurusan-card" onclick="selectJurusan('TB')">
+                                    <div class="text-center">
+                                        <i class="bi bi-building jurusan-icon"></i>
+                                        <h5>Teknik Bangunan</h5>
+                                        <p class="text-muted">Mempelajari konstruksi bangunan</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <input type="hidden" id="jurusanPilihan" required>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <button type="button" class="btn btn-secondary" onclick="prevStep(3)">
+                                <i class="bi bi-arrow-left"></i> Kembali
+                            </button>
+                            <button type="button" class="btn btn-primary" onclick="nextStep(3)">
+                                Lanjut <i class="bi bi-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Konfirmasi -->
+                    <div id="formStep4" class="form-step" style="display: none;">
+                        <h3 class="mb-4"><i class="bi bi-check-circle-fill"></i> Konfirmasi Data</h3>
+                        <p class="text-muted mb-4">Silakan periksa kembali data yang Anda masukkan sebelum menyimpan</p>
+
+                        <div class="preview-section">
+                            <h5 class="mb-3">Data Diri</h5>
+                            <div class="preview-item">
+                                <span class="preview-label">Nama Lengkap</span>
+                                <span class="preview-value" id="previewNama"></span>
+                            </div>
+                            <div class="preview-item">
+                                <span class="preview-label">NISN</span>
+                                <span class="preview-value" id="previewNisn"></span>
+                            </div>
+                            <div class="preview-item">
+                                <span class="preview-label">Tempat, Tanggal Lahir</span>
+                                <span class="preview-value" id="previewTtl"></span>
+                            </div>
+                            <div class="preview-item">
+                                <span class="preview-label">Jenis Kelamin</span>
+                                <span class="preview-value" id="previewJk"></span>
+                            </div>
+                            <div class="preview-item">
+                                <span class="preview-label">Agama</span>
+                                <span class="preview-value" id="previewAgama"></span>
+                            </div>
+                            <div class="preview-item">
+                                <span class="preview-label">Alamat</span>
+                                <span class="preview-value" id="previewAlamat"></span>
+                            </div>
+                            <div class="preview-item">
+                                <span class="preview-label">No. HP</span>
+                                <span class="preview-value" id="previewHp"></span>
+                            </div>
+                            <div class="preview-item">
+                                <span class="preview-label">Asal Sekolah</span>
+                                <span class="preview-value" id="previewAsal"></span>
+                            </div>
+
+                            <hr class="my-3">
+
+                            <h5 class="mb-3">Data Orang Tua</h5>
+                            <div class="preview-item">
+                                <span class="preview-label">Nama Ayah</span>
+                                <span class="preview-value" id="previewAyah"></span>
+                            </div>
+                            <div class="preview-item">
+                                <span class="preview-label">Nama Ibu</span>
+                                <span class="preview-value" id="previewIbu"></span>
+                            </div>
+                            <div id="previewWaliSection" style="display: none;">
+                                <div class="preview-item">
+                                    <span class="preview-label">Nama Wali</span>
+                                    <span class="preview-value" id="previewWali"></span>
+                                </div>
+                            </div>
+
+                            <hr class="my-3">
+
+                            <h5 class="mb-3">Pilihan Jurusan</h5>
+                            <div class="preview-item">
+                                <span class="preview-label">Jurusan</span>
+                                <span class="preview-value" id="previewJurusan"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-check mt-4">
+                            <input class="form-check-input" type="checkbox" id="konfirmasi" required>
+                            <label class="form-check-label" for="konfirmasi">
+                                Saya menyatakan bahwa data yang diisi adalah benar dan dapat dipertanggungjawabkan
+                            </label>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <button type="button" class="btn btn-secondary" onclick="prevStep(4)">
+                                <i class="bi bi-arrow-left"></i> Kembali
+                            </button>
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-save"></i> Simpan Data
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentStep = 1;
+        const totalSteps = 4;
+
+        // Jurusan mapping
+        const jurusanMap = {
+            'RPL': 'Rekayasa Perangkat Lunak',
+            'TKJ': 'Teknik Komputer Jaringan',
+            'MM': 'Multimedia',
+            'AK': 'Akuntansi',
+            'OTKP': 'OTKP',
+            'TB': 'Teknik Bangunan'
+        };
+
+        // Next step function
+        function nextStep(step) {
+            if (validateStep(step)) {
+                document.getElementById(`formStep${step}`).style.display = 'none';
+                document.getElementById(`step${step}`).classList.remove('active');
+                document.getElementById(`step${step}`).classList.add('completed');
+                
+                currentStep = step + 1;
+                document.getElementById(`formStep${currentStep}`).style.display = 'block';
+                document.getElementById(`step${currentStep}`).classList.add('active');
+                
+                if (currentStep === 4) {
+                    populatePreview();
+                }
+            }
+        }
+
+        // Previous step function
+        function prevStep(step) {
+            document.getElementById(`formStep${step}`).style.display = 'none';
+            document.getElementById(`step${step}`).classList.remove('active');
+            
+            currentStep = step - 1;
+            document.getElementById(`formStep${currentStep}`).style.display = 'block';
+            document.getElementById(`step${currentStep}`).classList.add('active');
+            document.getElementById(`step${currentStep}`).classList.remove('completed');
+        }
+
+        // Validate step
+        function validateStep(step) {
+            const formStep = document.getElementById(`formStep${step}`);
+            const requiredFields = formStep.querySelectorAll('[required]');
+            
+            for (let field of requiredFields) {
+                if (!field.value.trim()) {
+                    field.focus();
+                    field.classList.add('is-invalid');
+                    setTimeout(() => field.classList.remove('is-invalid'), 3000);
+                    return false;
+                }
+            }
+            
+            // Special validation for step 3 (jurusan selection)
+            if (step === 3) {
+                if (!document.getElementById('jurusanPilihan').value) {
+                    alert('Silakan pilih jurusan terlebih dahulu');
+                    return false;
+                }
+            }
+            
+            return true;
+        }
+
+        // Select jurusan
+        function selectJurusan(jurusan) {
+            // Remove previous selection
+            document.querySelectorAll('.jurusan-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Add selection to clicked card
+            event.currentTarget.classList.add('selected');
+            document.getElementById('jurusanPilihan').value = jurusan;
+        }
+
+        // Populate preview
+        function populatePreview() {
+            // Data diri
+            document.getElementById('previewNama').textContent = document.getElementById('namaLengkap').value;
+            document.getElementById('previewNisn').textContent = document.getElementById('nisn').value;
+            document.getElementById('previewTtl').textContent = `${document.getElementById('tempatLahir').value}, ${formatDate(document.getElementById('tanggalLahir').value)}`;
+            document.getElementById('previewJk').textContent = document.getElementById('jenisKelamin').value === 'L' ? 'Laki-laki' : 'Perempuan';
+            document.getElementById('previewAgama').textContent = document.getElementById('agama').value;
+            document.getElementById('previewAlamat').textContent = document.getElementById('alamat').value;
+            document.getElementById('previewHp').textContent = document.getElementById('noHp').value;
+            document.getElementById('previewAsal').textContent = document.getElementById('asalSekolah').value;
+            
+            // Data orang tua
+            document.getElementById('previewAyah').textContent = document.getElementById('namaAyah').value;
+            document.getElementById('previewIbu').textContent = document.getElementById('namaIbu').value;
+            
+            // Data wali jika ada
+            if (document.getElementById('adaWali').checked) {
+                document.getElementById('previewWaliSection').style.display = 'block';
+                document.getElementById('previewWali').textContent = document.getElementById('namaWali').value;
+            } else {
+                document.getElementById('previewWaliSection').style.display = 'none';
+            }
+            
+            // Jurusan
+            const jurusan = document.getElementById('jurusanPilihan').value;
+            document.getElementById('previewJurusan').textContent = jurusanMap[jurusan];
+        }
+
+        // Format date
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('id-ID', options);
+        }
+
+        // Handle checkbox wali
+        document.getElementById('adaWali').addEventListener('change', function() {
+            const dataWali = document.getElementById('dataWali');
+            if (this.checked) {
+                dataWali.style.display = 'block';
+            } else {
+                dataWali.style.display = 'none';
+            }
+        });
+
+        // Handle photo upload
+        document.getElementById('foto').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('photoPreview').src = e.target.result;
+                    document.getElementById('photoPreview').style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Handle form submission
+        document.getElementById('registrationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!document.getElementById('konfirmasi').checked) {
+                alert('Silakan centang konfirmasi terlebih dahulu');
+                return;
+            }
+            
+            // Simulate saving data
+            const formData = new FormData(this);
+            const data = {};
+            
+            // Collect all form data
+            for (let [key, value] of formData.entries()) {
+                data[key] = value;
+            }
+            
+            // Add non-form data
+            data.jurusan = document.getElementById('jurusanPilihan').value;
+            
+            console.log('Data yang akan disimpan:', data);
+            
+            // Show success message
+            document.getElementById('successAlert').style.display = 'block';
+            
+            // Reset form after 3 seconds
+            setTimeout(() => {
+                if (confirm('Data berhasil disimpan! Apakah Anda ingin mengisi form lagi?')) {
+                    location.reload();
+                }
+            }, 1000);
+        });
+
+        // Input validation
+        document.querySelectorAll('input[pattern]').forEach(input => {
+            input.addEventListener('input', function() {
+                if (this.validity.patternMismatch) {
+                    this.setCustomValidity('Format tidak valid');
+                } else {
+                    this.setCustomValidity('');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
